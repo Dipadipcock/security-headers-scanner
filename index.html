@@ -1,0 +1,456 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Security Headers Scanner - Website Security Audit</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #0f0f23 0%, #1a1a2e 100%);
+            color: #e0e0e0;
+            line-height: 1.6;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        header {
+            text-align: center;
+            padding: 60px 20px;
+            background: linear-gradient(135deg, #f44336 0%, #e91e63 100%);
+            border-radius: 15px;
+            margin-bottom: 40px;
+            box-shadow: 0 10px 40px rgba(244, 67, 54, 0.3);
+        }
+
+        h1 {
+            font-size: 3em;
+            margin-bottom: 15px;
+            color: #ffffff;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+
+        .subtitle {
+            font-size: 1.3em;
+            color: #f0f0f0;
+            margin-bottom: 10px;
+        }
+
+        .tagline {
+            font-size: 1em;
+            color: #e0e0e0;
+            opacity: 0.9;
+        }
+
+        .features {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 25px;
+            margin: 40px 0;
+        }
+
+        .feature-card {
+            background: rgba(255, 255, 255, 0.05);
+            padding: 30px;
+            border-radius: 12px;
+            border: 1px solid rgba(244, 67, 54, 0.3);
+            transition: all 0.3s ease;
+        }
+
+        .feature-card:hover {
+            transform: translateY(-5px);
+            border-color: #f44336;
+            box-shadow: 0 10px 30px rgba(244, 67, 54, 0.2);
+        }
+
+        .feature-icon {
+            font-size: 2.5em;
+            margin-bottom: 15px;
+        }
+
+        .feature-card h3 {
+            color: #f44336;
+            margin-bottom: 12px;
+            font-size: 1.3em;
+        }
+
+        .demo-section {
+            background: rgba(255, 255, 255, 0.03);
+            padding: 40px;
+            border-radius: 12px;
+            margin: 40px 0;
+            border: 1px solid rgba(244, 67, 54, 0.2);
+        }
+
+        .demo-section h2 {
+            color: #f44336;
+            margin-bottom: 25px;
+            font-size: 2em;
+            text-align: center;
+        }
+
+        .headers-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+            margin: 30px 0;
+        }
+
+        .header-card {
+            background: rgba(255, 255, 255, 0.05);
+            padding: 20px;
+            border-radius: 10px;
+            border-left: 4px solid #ddd;
+        }
+
+        .header-card.critical {
+            border-left-color: #f44336;
+        }
+
+        .header-card.high {
+            border-left-color: #ff9800;
+        }
+
+        .header-card.medium {
+            border-left-color: #ffc107;
+        }
+
+        .header-card.low {
+            border-left-color: #4caf50;
+        }
+
+        .severity-badge {
+            display: inline-block;
+            padding: 4px 12px;
+            border-radius: 12px;
+            font-size: 0.8em;
+            font-weight: 600;
+            margin-bottom: 10px;
+        }
+
+        .severity-critical {
+            background: #f44336;
+            color: white;
+        }
+
+        .severity-high {
+            background: #ff9800;
+            color: white;
+        }
+
+        .severity-medium {
+            background: #ffc107;
+            color: black;
+        }
+
+        .severity-low {
+            background: #4caf50;
+            color: white;
+        }
+
+        .code-block {
+            background: #1a1a2e;
+            padding: 25px;
+            border-radius: 8px;
+            overflow-x: auto;
+            margin: 20px 0;
+            border-left: 4px solid #f44336;
+            font-family: 'Courier New', monospace;
+            font-size: 0.9em;
+        }
+
+        .code-block code {
+            color: #a8dadc;
+            line-height: 1.8;
+        }
+
+        .grade-display {
+            display: flex;
+            justify-content: space-around;
+            margin: 40px 0;
+            flex-wrap: wrap;
+        }
+
+        .grade-item {
+            text-align: center;
+            padding: 20px;
+            min-width: 100px;
+        }
+
+        .grade-letter {
+            font-size: 3em;
+            font-weight: bold;
+            margin-bottom: 10px;
+        }
+
+        .grade-a { color: #4caf50; }
+        .grade-b { color: #8bc34a; }
+        .grade-c { color: #ffc107; }
+        .grade-d { color: #ff9800; }
+        .grade-f { color: #f44336; }
+
+        .cta-section {
+            text-align: center;
+            margin: 60px 0;
+        }
+
+        .btn {
+            display: inline-block;
+            padding: 15px 40px;
+            background: linear-gradient(135deg, #f44336 0%, #e91e63 100%);
+            color: white;
+            text-decoration: none;
+            border-radius: 50px;
+            font-size: 1.1em;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            box-shadow: 0 5px 20px rgba(244, 67, 54, 0.4);
+        }
+
+        .btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 30px rgba(244, 67, 54, 0.6);
+        }
+
+        footer {
+            text-align: center;
+            padding: 40px 20px;
+            margin-top: 60px;
+            border-top: 1px solid rgba(244, 67, 54, 0.2);
+            color: #888;
+        }
+
+        .mimo-badge {
+            display: inline-block;
+            margin-top: 15px;
+            padding: 8px 20px;
+            background: rgba(244, 67, 54, 0.2);
+            border-radius: 20px;
+            font-size: 0.9em;
+            color: #f44336;
+        }
+
+        @media (max-width: 768px) {
+            h1 {
+                font-size: 2em;
+            }
+
+            .headers-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .features {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🔒 Security Headers Scanner</h1>
+            <p class="subtitle">Scan websites for missing security headers</p>
+            <p class="tagline">7 critical headers • Actionable recommendations • Instant reports</p>
+        </header>
+
+        <div class="features">
+            <div class="feature-card">
+                <div class="feature-icon">🔍</div>
+                <h3>Comprehensive Scanning</h3>
+                <p>Check 7 critical security headers. Identify vulnerabilities instantly.</p>
+            </div>
+
+            <div class="feature-card">
+                <div class="feature-icon">⚠️</div>
+                <h3>Severity Ratings</h3>
+                <p>Critical, high, medium, low priority. Focus on what matters most.</p>
+            </div>
+
+            <div class="feature-card">
+                <div class="feature-icon">📊</div>
+                <h3>Scoring System</h3>
+                <p>0-100 score with letter grades (A-F). Track security posture.</p>
+            </div>
+
+            <div class="feature-card">
+                <div class="feature-icon">⚡</div>
+                <h3>Batch Scanning</h3>
+                <p>Scan multiple URLs in parallel. Compare security across sites.</p>
+            </div>
+
+            <div class="feature-card">
+                <div class="feature-icon">📄</div>
+                <h3>Multiple Reports</h3>
+                <p>Console, JSON, and HTML output. Share with your team.</p>
+            </div>
+
+            <div class="feature-card">
+                <div class="feature-icon">💡</div>
+                <h3>Actionable Tips</h3>
+                <p>Specific header values to add. Copy-paste implementation.</p>
+            </div>
+        </div>
+
+        <div class="demo-section">
+            <h2>Security Headers Checked</h2>
+            
+            <div class="headers-grid">
+                <div class="header-card critical">
+                    <span class="severity-badge severity-critical">CRITICAL</span>
+                    <h4 style="color: #f44336; margin-bottom: 10px;">Strict-Transport-Security</h4>
+                    <p style="color: #888; font-size: 0.9em;">Enforces HTTPS connections. Prevents man-in-the-middle attacks.</p>
+                    <div class="code-block" style="margin-top: 15px; font-size: 0.8em;">
+                        <code>max-age=31536000;<br>includeSubDomains</code>
+                    </div>
+                </div>
+
+                <div class="header-card critical">
+                    <span class="severity-badge severity-critical">CRITICAL</span>
+                    <h4 style="color: #f44336; margin-bottom: 10px;">Content-Security-Policy</h4>
+                    <p style="color: #888; font-size: 0.9em;">Prevents XSS and data injection attacks. Essential for security.</p>
+                    <div class="code-block" style="margin-top: 15px; font-size: 0.8em;">
+                        <code>default-src 'self'</code>
+                    </div>
+                </div>
+
+                <div class="header-card high">
+                    <span class="severity-badge severity-high">HIGH</span>
+                    <h4 style="color: #ff9800; margin-bottom: 10px;">X-Frame-Options</h4>
+                    <p style="color: #888; font-size: 0.9em;">Prevents clickjacking attacks. Stops iframe embedding.</p>
+                    <div class="code-block" style="margin-top: 15px; font-size: 0.8em;">
+                        <code>DENY</code>
+                    </div>
+                </div>
+
+                <div class="header-card high">
+                    <span class="severity-badge severity-high">HIGH</span>
+                    <h4 style="color: #ff9800; margin-bottom: 10px;">X-Content-Type-Options</h4>
+                    <p style="color: #888; font-size: 0.9em;">Prevents MIME type sniffing. Stops content type confusion.</p>
+                    <div class="code-block" style="margin-top: 15px; font-size: 0.8em;">
+                        <code>nosniff</code>
+                    </div>
+                </div>
+
+                <div class="header-card medium">
+                    <span class="severity-badge severity-medium">MEDIUM</span>
+                    <h4 style="color: #ffc107; margin-bottom: 10px;">Referrer-Policy</h4>
+                    <p style="color: #888; font-size: 0.9em;">Controls referrer information. Protects user privacy.</p>
+                    <div class="code-block" style="margin-top: 15px; font-size: 0.8em;">
+                        <code>no-referrer</code>
+                    </div>
+                </div>
+
+                <div class="header-card medium">
+                    <span class="severity-badge severity-medium">MEDIUM</span>
+                    <h4 style="color: #ffc107; margin-bottom: 10px;">Permissions-Policy</h4>
+                    <p style="color: #888; font-size: 0.9em;">Controls browser features. Limits API access.</p>
+                    <div class="code-block" style="margin-top: 15px; font-size: 0.8em;">
+                        <code>geolocation=(),<br>microphone=(),<br>camera=()</code>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="demo-section">
+            <h2>Grading System</h2>
+            
+            <div class="grade-display">
+                <div class="grade-item">
+                    <div class="grade-letter grade-a">A</div>
+                    <div style="color: #888;">90-100</div>
+                    <div style="color: #888; font-size: 0.9em; margin-top: 5px;">Excellent</div>
+                </div>
+                <div class="grade-item">
+                    <div class="grade-letter grade-b">B</div>
+                    <div style="color: #888;">80-89</div>
+                    <div style="color: #888; font-size: 0.9em; margin-top: 5px;">Good</div>
+                </div>
+                <div class="grade-item">
+                    <div class="grade-letter grade-c">C</div>
+                    <div style="color: #888;">70-79</div>
+                    <div style="color: #888; font-size: 0.9em; margin-top: 5px;">Adequate</div>
+                </div>
+                <div class="grade-item">
+                    <div class="grade-letter grade-d">D</div>
+                    <div style="color: #888;">60-69</div>
+                    <div style="color: #888; font-size: 0.9em; margin-top: 5px;">Poor</div>
+                </div>
+                <div class="grade-item">
+                    <div class="grade-letter grade-f">F</div>
+                    <div style="color: #888;">0-59</div>
+                    <div style="color: #888; font-size: 0.9em; margin-top: 5px;">Critical</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="demo-section">
+            <h2>Quick Start</h2>
+            
+            <h3 style="color: #f44336; margin: 30px 0 15px 0;">Scan Single URL</h3>
+            <div class="code-block">
+                <code>python scanner.py https://example.com</code>
+            </div>
+
+            <h3 style="color: #f44336; margin: 30px 0 15px 0;">Generate Reports</h3>
+            <div class="code-block">
+                <code><span style="color: #888;"># JSON report</span><br>
+python scanner.py https://example.com --json report.json<br><br>
+<span style="color: #888;"># HTML report</span><br>
+python scanner.py https://example.com --html report.html</code>
+            </div>
+
+            <h3 style="color: #f44336; margin: 30px 0 15px 0;">Batch Scanning</h3>
+            <div class="code-block">
+                <code><span style="color: #888;"># Scan multiple URLs</span><br>
+python batch.py --urls \<br>
+&nbsp;&nbsp;https://site1.com \<br>
+&nbsp;&nbsp;https://site2.com \<br>
+&nbsp;&nbsp;https://site3.com<br><br>
+<span style="color: #888;"># Scan from file</span><br>
+python batch.py --file urls.txt</code>
+            </div>
+        </div>
+
+        <div class="demo-section">
+            <h2>Use Cases</h2>
+            <div class="features">
+                <div class="feature-card">
+                    <h3>🔍 Security Audit</h3>
+                    <p>Audit your websites for security header compliance. Identify vulnerabilities.</p>
+                </div>
+                <div class="feature-card">
+                    <h3>🔄 CI/CD Integration</h3>
+                    <p>Add to deployment pipelines. Prevent insecure deployments.</p>
+                </div>
+                <div class="feature-card">
+                    <h3>📊 Competitor Analysis</h3>
+                    <p>Compare security posture with competitors. Benchmark your security.</p>
+                </div>
+                <div class="feature-card">
+                    <h3>✅ Compliance</h3>
+                    <p>Verify compliance with security standards. Generate audit reports.</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="cta-section">
+            <a href="https://github.com" class="btn">View on GitHub</a>
+        </div>
+
+        <footer>
+            <p>&copy; 2024 Security Headers Scanner. Open source and free to use.</p>
+            <div class="mimo-badge">Powered by MiMo V2.5</div>
+        </footer>
+    </div>
+</body>
+</html>
